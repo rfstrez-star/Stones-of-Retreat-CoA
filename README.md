@@ -1,0 +1,58 @@
+# Stones of Retreat / Pierres de retraite by Strez (CoA)
+
+Addon World of Warcraft pour **Ascension – Conquest of Azeroth** (client 3.3.5a, Interface 30300).
+
+Il liste les **pierres de retraite** utilisables par votre faction (et les neutres) et indique, pour chacune, si elle est sur votre personnage, seulement dans la collection cosmétique du compte, ou manquante.
+
+![Icône de l'addon](images/icone.png)
+
+## Fonctionnalités
+
+- Liste des pierres de retraite de votre faction et des pierres neutres, rangées par groupe.
+- Trois états pour chaque pierre :
+  - **Sur le perso** (vert) : apprise par ce personnage, ou dans ses sacs ou sa banque ;
+  - **Sur le compte** (jaune) : dans la collection cosmétique du compte, pas encore sur ce personnage ;
+  - **Manquante** (rouge).
+- Filtres **Toutes / Perso / Compte / Manquantes**.
+- **Clic sur une pierre** : l'utiliser si elle est sur le personnage, ou la récupérer depuis la collection cosmétique si elle n'est que sur le compte. **Maj + clic** : lien dans le chat.
+- Infobulle : destination, faction, état, et autres personnages du compte qui l'ont.
+- Fenêtre déplaçable et **redimensionnable** (poignée en bas à droite, clic droit pour la taille par défaut), liste avec **barre de défilement** et molette.
+- Bouton autour de la minimap : **clic gauche** fenêtre, **clic droit** résumé, **Maj + clic** français / anglais, **glisser** pour le déplacer.
+- Interface en **français** ou en **anglais** (`/pierres lang fr` / `/pierres lang en`). En anglais, les textes de base du jeu sont conservés, même avec CoA_FR.
+
+## Installation
+
+1. Téléchargez **[PierresRetraite.zip](https://github.com/rfstrez-star/Stones-of-Retreat-CoA/raw/main/PierresRetraite.zip)** (fichier `PierresRetraite.zip` à la racine du dépôt).
+2. Décompressez-le dans le dossier des addons du jeu, par exemple `D:\ascension\CoA\Jeu\Interface\AddOns\`.
+3. Vérifiez que vous obtenez `Interface\AddOns\PierresRetraite\PierresRetraite.toc`.
+4. Lancez le jeu et cochez **Pierres de retraite by Strez** dans la liste des addons.
+5. Tapez `/pierres` ou cliquez sur le bouton de la minimap.
+
+> **Important :** le dossier doit s'appeler exactement `PierresRetraite`. N'utilisez pas le bouton **Code → Download ZIP** de GitHub : il donne un dossier en trop et l'addon n'apparaît pas.
+
+## Commandes
+
+| Commande | Effet |
+| --- | --- |
+| `/pierres`, `/pdr` ou `/retraite` | Afficher ou masquer la fenêtre |
+| `/pierres info` | Résumé dans le chat |
+| `/pierres manquantes` | Pierres manquantes sur ce personnage, dans le chat |
+| `/pierres scan` | Analyser les sacs (et la banque si elle est ouverte) |
+| `/pierres lang fr` ou `/pierres lang en` | Changer la langue |
+| `/pierres minimap` | Afficher ou masquer le bouton de la minimap |
+| `/pierres debug [nom]` | Voir comment les pierres sont détectées |
+
+## Bon à savoir
+
+- Ouvrez votre banque une fois pour que les pierres rangées en banque soient comptées.
+- L'état « compte » vient de la collection cosmétique du jeu. Chaque personnage doit se connecter une fois pour apparaître dans « Aussi sur ».
+- Les données sont enregistrées dans `WTF\Account\<compte>\SavedVariables\PierresRetraite.lua`.
+
+## English
+
+**Stones of Retreat by Strez** lists the Stones of Retreat usable by your faction (and neutral ones) on Ascension – Conquest of Azeroth (client 3.3.5a), and shows whether each one is on your character, only in your account's Vanity collection, or missing.
+
+- **Install:** download **[PierresRetraite.zip](https://github.com/rfstrez-star/Stones-of-Retreat-CoA/raw/main/PierresRetraite.zip)** and extract it into `Interface\AddOns`. You must end up with `Interface\AddOns\PierresRetraite\PierresRetraite.toc`.
+- **Click a stone** to use it, or to claim it from your Vanity collection. Shift-click links it in chat.
+- **Language:** `/pierres lang en` or shift-click the minimap button.
+- **Commands:** `/pierres`, `/pdr` or `/retraite` toggles the window. Type `/pierres help` for the full list.

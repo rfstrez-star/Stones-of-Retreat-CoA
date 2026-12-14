@@ -1,0 +1,45 @@
+Pierres de retraite by Strez / Stones of Retreat - v1.4
+Addon pour Ascension - Conquest of Azeroth (client 3.3.5a)
+
+=== FRANCAIS ===
+
+Installation : le dossier doit s'appeler exactement "PierresRetraite" et se trouver ici :
+  ...\Interface\AddOns\PierresRetraite\PierresRetraite.toc
+(par exemple D:\ascension\CoA\Jeu\Interface\AddOns\PierresRetraite\)
+Pas de sous-dossier en trop.
+Relancez le jeu, cochez "Pierres de retraite by Strez" dans la liste des addons, puis tapez /pierres.
+
+La fenetre liste les pierres de retraite utilisables par la faction du personnage (et les neutres),
+et indique pour chacune :
+  - Sur le perso (vert) : apprise par ce personnage ou dans ses sacs / sa banque ;
+  - Sur le compte (jaune) : dans la collection cosmetique du compte, pas encore sur ce personnage ;
+  - Manquante (rouge).
+
+Clic sur une pierre : l'utiliser (si elle est sur le personnage) ou la recuperer depuis la
+collection cosmetique (si elle n'est que sur le compte). Maj + clic : lien dans le chat.
+Fenetre : poignee en bas a droite pour la redimensionner (clic droit = taille par defaut),
+molette ou barre a droite pour faire defiler la liste.
+Bouton minimap : clic gauche = fenetre, clic droit = resume, Maj + clic = francais / anglais,
+glisser = deplacer.
+Commandes : /pierres (ou /pdr, /retraite), /pierres info, /pierres manquantes, /pierres scan,
+/pierres lang fr|en, /pierres minimap, /pierres debug.
+
+=== ENGLISH ===
+
+Install: the folder must be named exactly "PierresRetraite" and sit here:
+  ...\Interface\AddOns\PierresRetraite\PierresRetraite.toc
+Restart the game, enable "Pierres de retraite by Strez" in the AddOns list, then type /pierres.
+Type /pierres lang en (or shift-click the minimap button) to switch to English.
+
+The window lists the Stones of Retreat usable by your faction (and the neutral ones),
+and shows for each one:
+  - On character (green): learned by this character, or in its bags / bank;
+  - On account (yellow): in your account's Vanity collection, not yet on this character;
+  - Missing (red).
+
+Click a stone to use it (if it is on this character) or to claim it from your Vanity
+collection (if it is only on the account). Shift-click: link it in chat.
+Window: drag the bottom-right handle to resize it (right-click = default size);
+use the mouse wheel or the bar on the right to scroll the list.
+Commands: /pierres (or /pdr, /retraite), /pierres info, /pierres missing, /pierres scan,
+/pierres lang en|fr, /pierres minimap, /pierres debug.

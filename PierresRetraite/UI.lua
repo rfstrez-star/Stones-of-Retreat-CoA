@@ -1,0 +1,484 @@
+-- Fenêtre et bouton de la minimap, avec l'habillage commun « by Strez ».
+local ADDON, ns = ...
+local L, C = ns.L, ns.C
+local S = StrezStyle
+local ICONE = "Interface\\AddOns\\" .. ADDON .. "\\Media\\pierres"
+local ROW_H, HEADER_H = 20, 34
+
+local FACTION = {
+    a = { key = "ALLIANCE", color = "4a9eff", icon = "Interface\\Icons\\inv_item_stonea" },
+    h = { key = "HORDE",    color = "ff5a5a", icon = "Interface\\Icons\\inv_item_stoneh" },
+    n = { key = "NEUTRAL",  color = "c8c8c8", icon = "Interface\\Icons\\inv_item_stonen" },
+}
+
+local filter = "all"
+
+-- Infobulle à nous : CoA_FR traduit celles du jeu (GameTooltip), ce qui
+-- remettait du français en mode anglais.
+local tip = CreateFrame("GameTooltip", "PierresRetraiteTooltip", UIParent, "GameTooltipTemplate")
+S.Fond(tip, 0.95)
+local STATE_COLOR = { char = "33ff33", account = "ffd100" }
+
+------------------------------------------------------------------------
+-- Fenêtre
+------------------------------------------------------------------------
+local win = CreateFrame("Frame", "PierresRetraiteFrame", UIParent)
+win:SetWidth(380); win:SetHeight(480)
+win:SetPoint("CENTER")
+win:SetFrameStrata("DIALOG")
+S.Fond(win)
+S.Entete(win, HEADER_H)
+win:SetMovable(true); win:EnableMouse(true); win:SetClampedToScreen(true)
+win:RegisterForDrag("LeftButton")
+win:SetScript("OnDragStart", function(self) self:StartMoving() end)
+win:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    local p, _, rp, x, y = self:GetPoint()
+    ns.db.pos = { p, rp, x, y }
+end)
+win:Hide()
+tinsert(UISpecialFrames, "PierresRetraiteFrame") -- Échap ferme la fenêtre
+
+local logo = win:CreateTexture(nil, "ARTWORK")
+logo:SetTexture(ICONE)
+logo:SetWidth(HEADER_H - 6); logo:SetHeight(HEADER_H - 6)
+logo:SetPoint("TOPLEFT", 8, -4)
+
+local title = win:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+title:SetPoint("TOPLEFT", 44, -10)
+title:SetTextColor(1, 1, 1)
+
+local croix = CreateFrame("Button", "PierresRetraiteCroix", win, "UIPanelCloseButton")
+S.Croix(croix)
+croix:SetPoint("TOPRIGHT", -6, -6)
+croix:SetScript("OnClick", function() win:Hide() end)
+
+local summary = win:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+summary:SetPoint("TOPLEFT", 14, -46)
+
+local function MakeButton(width)
+    local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    b:SetWidth(width); b:SetHeight(22)
+    S.Bouton(b)
+    return b
+end
+
+-- Filtres
+local filterButtons = {}
+local FILTERS = { { "all", "ALL" }, { "char", "F_CHAR" }, { "account", "F_ACCOUNT" }, { "missing", "F_MISSING" } }
+for i, def in ipairs(FILTERS) do
+    local b = MakeButton(86)
+    b:SetPoint("TOPLEFT", 12 + (i - 1) * 89, -66)
+    b:SetScript("OnClick", function() filter = def[1]; ns.Refresh() end)
+    b.key = def[2]
+    filterButtons[def[1]] = b
+end
+
+-- Seules les pierres utilisables par la faction du personnage sont listées.
+local mineText = win:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+mineText:SetPoint("TOPLEFT", 14, -98)
+
+-- Liste avec défilement : molette ou barre à droite
+local DEFAULT_W, DEFAULT_H = 380, 480
+local scroll = CreateFrame("ScrollFrame", "PierresRetraiteScroll", win)
+scroll:SetPoint("TOPLEFT", 10, -120)
+scroll:SetPoint("BOTTOMRIGHT", -24, 44)
+local content = CreateFrame("Frame", nil, scroll)
+content:SetWidth(DEFAULT_W - 34); content:SetHeight(ROW_H)
+scroll:SetScrollChild(content)
+
+local bar = CreateFrame("Slider", "PierresRetraiteScrollBar", win)
+bar:SetOrientation("VERTICAL")
+bar:SetWidth(8)
+bar:SetPoint("TOPRIGHT", -10, -120)
+bar:SetPoint("BOTTOMRIGHT", -10, 44)
+local barBg = bar:CreateTexture(nil, "BACKGROUND")
+barBg:SetTexture("Interface\\Buttons\\WHITE8X8")
+barBg:SetVertexColor(S.ardoise[1], S.ardoise[2], S.ardoise[3], 1)
+barBg:SetAllPoints()
+local thumb = bar:CreateTexture(nil, "OVERLAY")
+thumb:SetTexture("Interface\\Buttons\\WHITE8X8")
+thumb:SetVertexColor(S.jade[1], S.jade[2], S.jade[3], 0.9)
+thumb:SetWidth(8); thumb:SetHeight(40)
+bar:SetThumbTexture(thumb)
+bar:SetMinMaxValues(0, 0)
+bar:SetValueStep(1)
+bar:SetValue(0)
+bar:SetScript("OnValueChanged", function(self, value) scroll:SetVerticalScroll(value) end)
+
+local function UpdateScrollBar()
+    local maxScroll = math.max(0, content:GetHeight() - scroll:GetHeight())
+    bar:SetMinMaxValues(0, maxScroll)
+    -- taille du curseur proportionnelle à la partie visible
+    local h = bar:GetHeight()
+    if h and h > 0 and content:GetHeight() > 0 then
+        thumb:SetHeight(math.max(20, h * math.min(1, scroll:GetHeight() / content:GetHeight())))
+    end
+    if bar:GetValue() > maxScroll then bar:SetValue(maxScroll) end
+    if maxScroll > 0 then bar:Show() else bar:Hide(); bar:SetValue(0); scroll:SetVerticalScroll(0) end
+end
+
+scroll:EnableMouseWheel(true)
+scroll:SetScript("OnMouseWheel", function(self, delta)
+    bar:SetValue(bar:GetValue() - delta * ROW_H * 3)
+end)
+scroll:SetScript("OnSizeChanged", function(self, w)
+    if w and w > 0 then content:SetWidth(w) end
+    UpdateScrollBar()
+end)
+
+-- Fenêtre retaillable : poignée en bas à droite (clic droit = taille par défaut)
+win:SetResizable(true)
+win:SetMinResize(DEFAULT_W, 260)
+win:SetMaxResize(900, 1200)
+local grip = CreateFrame("Button", "PierresRetraiteGrip", win)
+grip:SetWidth(16); grip:SetHeight(16)
+grip:SetPoint("BOTTOMRIGHT", -3, 3)
+grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+grip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+grip:SetScript("OnMouseDown", function(self, button)
+    if button == "LeftButton" then win:StartSizing("BOTTOMRIGHT") end
+end)
+grip:SetScript("OnMouseUp", function(self, button)
+    win:StopMovingOrSizing()
+    if button == "RightButton" then
+        win:SetWidth(DEFAULT_W); win:SetHeight(DEFAULT_H)
+        ns.db.size = nil
+    else
+        ns.db.size = { win:GetWidth(), win:GetHeight() }
+    end
+    local p, _, rp, x, y = win:GetPoint()
+    ns.db.pos = { p, rp, x, y }
+    UpdateScrollBar()
+end)
+grip:SetScript("OnEnter", function(self)
+    tip:SetOwner(self, "ANCHOR_RIGHT")
+    tip:AddLine(C(L("TIP_RESIZE")))
+    tip:Show()
+end)
+grip:SetScript("OnLeave", function() tip:Hide() end)
+
+local sep = win:CreateTexture(nil, "ARTWORK")
+sep:SetTexture("Interface\\Buttons\\WHITE8X8")
+sep:SetVertexColor(S.trait[1], S.trait[2], S.trait[3], 1)
+sep:SetPoint("TOPLEFT", 10, -116); sep:SetPoint("TOPRIGHT", -10, -116)
+sep:SetHeight(1)
+
+-- Boutons du bas
+local scanBtn = MakeButton(110)
+scanBtn:SetPoint("BOTTOMLEFT", 12, 12)
+scanBtn:SetScript("OnClick", function() ns.Scan(true) end)
+
+local langBtn = MakeButton(110)
+langBtn:SetPoint("BOTTOMRIGHT", -24, 12)
+langBtn:SetScript("OnClick", function()
+    SlashCmdList.PIERRESRETRAITE("lang " .. (ns.Lang() == "fr" and "en" or "fr"))
+end)
+
+------------------------------------------------------------------------
+-- Lignes
+------------------------------------------------------------------------
+local rows = {}
+
+local function RowTooltip(self)
+    local p = self.stone
+    if not p then return end
+    tip:SetOwner(self, "ANCHOR_RIGHT")
+    tip:AddLine(C(ns.FullName(p)))
+    local dest = ns.Lang() == "fr" and p.dest_fr or p.dest_en
+    if dest then tip:AddLine(C(string.format(L("T_DEST"), dest), "ffd100"), nil, nil, nil, true) end
+    local fac = p.fac == "a" and L("ONLY_A") or p.fac == "h" and L("ONLY_H") or L("ANY")
+    tip:AddLine(C(fac, FACTION[p.fac].color))
+    tip:AddLine(" ")
+    local state, n = ns.State(p)
+    if state == "char" then
+        if n and n > 0 then
+            tip:AddLine(C(string.format(L("IN_BAGS"), n), "33ff33"))
+        else
+            tip:AddLine(C(L("T_SPELL"), "33ff33"))
+        end
+    elseif state == "account" then
+        tip:AddLine(C(L("T_ACCOUNT"), "ffd100"))
+        tip:AddLine(C(L("T_NOT_CHAR"), "a9b8c4"), nil, nil, nil, true)
+    else
+        tip:AddLine(C(L("MISSING"), "ff5555"))
+    end
+    local others = ns.OwnedBy(p)
+    if #others > 0 then
+        tip:AddLine(C(string.format(L("SEEN_ON"), table.concat(others, ", ")), "a9b8c4"), nil, nil, nil, true)
+    end
+    if self.action == "use" then
+        tip:AddLine(" ")
+        tip:AddLine(C(L("CLICK_USE"), "35d0a5"))
+    elseif self.action == "deliver" then
+        tip:AddLine(" ")
+        tip:AddLine(C(L("CLICK_DELIVER"), "35d0a5"))
+    end
+    tip:Show()
+end
+
+local function Row(i)
+    if rows[i] then return rows[i] end
+    -- Bouton sécurisé : un clic utilise la pierre (sort ou objet), comme une barre d'action.
+    local r = CreateFrame("Button", "PierresRetraiteRow" .. i, content, "SecureActionButtonTemplate")
+    r:RegisterForClicks("AnyUp")
+    r:SetHeight(ROW_H)
+    r:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
+    r:SetPoint("RIGHT", content, "RIGHT", 0, 0)
+    local hl = r:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetTexture("Interface\\Buttons\\WHITE8X8")
+    hl:SetVertexColor(S.jade[1], S.jade[2], S.jade[3], 0.12)
+    hl:SetAllPoints()
+
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetWidth(ROW_H - 4); r.icon:SetHeight(ROW_H - 4)
+    r.icon:SetPoint("LEFT", 4, 0)
+    r.status = r:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    r.status:SetPoint("RIGHT", -6, 0)
+    r.status:SetJustifyH("RIGHT")
+    r.name = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
+    r.name:SetPoint("RIGHT", r.status, "LEFT", -6, 0)
+    r.name:SetJustifyH("LEFT")
+
+    r:SetScript("OnEnter", RowTooltip)
+    r:SetScript("OnLeave", function() tip:Hide() end)
+    r:SetScript("PostClick", function(self, button)
+        local p = self.stone
+        if not p then return end
+        if IsShiftKeyDown() then
+            -- Maj + clic : lien de la pierre dans le chat
+            local id = ns.ItemID(p)
+            local _, link = id and GetItemInfo(id)
+            if link then ChatEdit_InsertLink(link) end
+        elseif self.action == "deliver" then
+            ns.Deliver(p)
+        elseif self.action == "none" then
+            if not ns.Usable(p) then ns.Print(L("CANT_USE"))
+            elseif ns.State(p) then ns.Print(L("DELIVER_FAIL"))
+            else ns.Print(L("NOT_OWNED")) end
+        end
+    end)
+    rows[i] = r
+    return r
+end
+
+-- Ce que fait un clic sur la ligne. Les attributs sécurisés ne peuvent
+-- changer qu'hors combat (Refresh n'est pas appelé en combat).
+local function SetAction(r, p)
+    local action, kind, value = "none", nil, nil
+    if p then
+        local state, n = ns.State(p)
+        local id = ns.ItemID(p)
+        if state == "char" and n and n > 0 and id then
+            action, kind, value = "use", "item", "item:" .. id
+        elseif state == "char" then
+            action, kind = "use", "spell"
+            value = ns.spellNames[p.en] or (p.sort and GetSpellInfo(p.sort)) or ("Stone of Retreat: " .. p.en)
+        elseif state == "account" and id then
+            action = "deliver"
+        end
+        if not ns.Usable(p) then action, kind, value = "none", nil, nil end
+    end
+    r.action = action
+    r:SetAttribute("type", kind)
+    r:SetAttribute("spell", kind == "spell" and value or nil)
+    r:SetAttribute("item", kind == "item" and value or nil)
+    r:SetAttribute("shift-type1", "lien")    -- Maj + clic : aucune action, juste le lien
+end
+
+local function SetHeaderRow(r, text)
+    SetAction(r, nil)
+    r.stone = nil
+    r.icon:Hide()
+    r.name:SetText(text)
+    r.status:SetText("")
+    r:EnableMouse(false)
+    r:Show()
+end
+
+local function SetStoneRow(r, p)
+    r.stone = p
+    SetAction(r, p)
+    r.icon:SetTexture(FACTION[p.fac].icon)
+    r.icon:Show()
+    local state = ns.State(p)
+    local place = ns.Place(p)
+    r.icon:SetDesaturated(state ~= "char")
+    if state == "char" then
+        r.name:SetText(C(place))
+        r.status:SetText(C(L("ON_CHAR"), STATE_COLOR.char))
+    elseif state == "account" then
+        r.name:SetText(C(place, "d8d0b0"))
+        r.status:SetText(C(L("ON_ACCOUNT"), STATE_COLOR.account))
+    else
+        r.name:SetText(C(place, "8a96a0"))
+        r.status:SetText(C(L("MISSING"), "ff5555"))
+    end
+    r:EnableMouse(true)
+    r:Show()
+end
+
+------------------------------------------------------------------------
+-- Rafraîchissement
+------------------------------------------------------------------------
+local function FactionOrder()
+    local mine = ns.PlayerFaction()
+    if mine == "h" then return { "h", "n", "a" } end
+    return { "a", "n", "h" }
+end
+
+local refreshAfterCombat = false
+function ns.Refresh()
+    if not ns.db then return end
+    title:SetText(L("TITLE") .. S.signature)
+    if not win:IsShown() then return end
+    -- en combat, les lignes (boutons sécurisés) ne peuvent pas être modifiées
+    if InCombatLockdown() then refreshAfterCombat = true; return end
+
+    local db = ns.db
+    local onChar, onAccount, total = ns.Counts(true)
+    summary:SetText(C(string.format(L("SUMMARY2"), onChar, onAccount, total)))
+    for key, b in pairs(filterButtons) do
+        b:SetText(C(L(b.key), key == filter and "35d0a5" or "ffffff"))
+    end
+    local fac = ns.PlayerFaction()
+    mineText:SetText(C(string.format(L("FOR_FACTION"), L(fac == "h" and "HORDE" or fac == "a" and "ALLIANCE" or "NEUTRAL")), "a9b8c4"))
+    scanBtn:SetText(C(L("SCAN_BTN")))
+    langBtn:SetText(C(L("LANG_BTN")))
+
+    local n = 0
+    for _, fac in ipairs(FactionOrder()) do
+        local group, groupOwned = {}, 0
+        for _, p in ipairs(ns.PIERRES) do
+            if p.fac == fac and ns.Usable(p) then
+                local o = ns.State(p)
+                if o then groupOwned = groupOwned + 1 end
+                if filter == "all" or filter == o or (filter == "missing" and not o) then
+                    group[#group + 1] = p
+                end
+            end
+        end
+        if #group > 0 then
+            table.sort(group, function(a, b) return ns.Place(a) < ns.Place(b) end)
+            n = n + 1
+            local info = FACTION[fac]
+            local count = 0
+            for _, p in ipairs(ns.PIERRES) do
+                if p.fac == fac then count = count + 1 end
+            end
+            SetHeaderRow(Row(n), C(L(info.key), info.color) .. C(string.format("  (%d / %d)", groupOwned, count), "a0a0a0"))
+            for _, p in ipairs(group) do
+                n = n + 1
+                SetStoneRow(Row(n), p)
+            end
+        end
+    end
+    for i = n + 1, #rows do rows[i]:Hide(); rows[i].stone = nil end
+    content:SetHeight(math.max(ROW_H, n * ROW_H))
+    UpdateScrollBar()
+end
+
+win:SetScript("OnShow", function() ns.Scan() end)
+
+local combat = CreateFrame("Frame")
+combat:RegisterEvent("PLAYER_REGEN_ENABLED")
+combat:SetScript("OnEvent", function()
+    if refreshAfterCombat then refreshAfterCombat = false; ns.Refresh() end
+end)
+
+-- Pierre sur le compte mais pas sur le personnage : on la demande à la collection.
+function ns.Deliver(p)
+    local api = _G.C_VanityCollection
+    local id = ns.ItemID(p)
+    if id and type(api) == "table" and type(api.RequestDelivery) == "function" and pcall(api.RequestDelivery, id) then
+        ns.Print(string.format(L("DELIVERING"), ns.FullName(p)))
+    else
+        ns.Print(L("DELIVER_FAIL"))
+    end
+end
+
+function ns.Toggle()
+    if win:IsShown() then win:Hide() else win:Show() end
+end
+
+------------------------------------------------------------------------
+-- Bouton autour de la minimap
+------------------------------------------------------------------------
+local mm = CreateFrame("Button", "PierresRetraiteMinimapButton", Minimap)
+mm:SetWidth(31); mm:SetHeight(31)
+mm:SetFrameStrata("MEDIUM"); mm:SetFrameLevel(8)
+mm:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+mm:RegisterForDrag("LeftButton")
+mm:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+local mmIcon = mm:CreateTexture(nil, "BACKGROUND")
+mmIcon:SetTexture(ICONE)
+mmIcon:SetPoint("CENTER", mm, "CENTER", 0, 0)
+mmIcon:SetWidth(28); mmIcon:SetHeight(28)
+mm:Hide()
+
+local function PlaceMinimap()
+    local a = math.rad(ns.db.minimapAngle or 230)
+    local r = (Minimap:GetWidth() / 2) + 10
+    mm:ClearAllPoints()
+    mm:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+end
+
+mm:SetScript("OnDragStart", function(self)
+    self:LockHighlight()
+    self:SetScript("OnUpdate", function()
+        local mx, my = Minimap:GetCenter()
+        local cx, cy = GetCursorPosition()
+        local scale = Minimap:GetEffectiveScale()
+        ns.db.minimapAngle = math.deg(math.atan2(cy / scale - my, cx / scale - mx)) % 360
+        PlaceMinimap()
+    end)
+end)
+mm:SetScript("OnDragStop", function(self)
+    self:SetScript("OnUpdate", nil)
+    self:UnlockHighlight()
+end)
+
+local function MinimapTooltip(self)
+    tip:SetOwner(self, "ANCHOR_LEFT")
+    tip:AddLine(L("TITLE") .. S.signature)
+    local onChar, onAccount, total = ns.Counts(true)
+    tip:AddLine(C(L("MY_FACTION"), "a9b8c4"))
+    tip:AddDoubleLine(C(L("ON_CHAR")), C(onChar .. " / " .. total, STATE_COLOR.char))
+    tip:AddDoubleLine(C(L("ON_ACCOUNT")), C(onAccount .. " / " .. total, STATE_COLOR.account))
+    tip:AddLine(" ")
+    tip:AddLine(C(L("TIP_LEFT"), "b3b3b3"))
+    tip:AddLine(C(L("TIP_RIGHT"), "b3b3b3"))
+    tip:AddLine(C(L("TIP_SHIFT"), "b3b3b3"))
+    tip:AddLine(C(L("TIP_DRAG"), "b3b3b3"))
+    tip:Show()
+end
+
+mm:SetScript("OnClick", function(self, button)
+    if IsShiftKeyDown() then
+        SlashCmdList.PIERRESRETRAITE("lang " .. (ns.Lang() == "fr" and "en" or "fr"))
+        if tip:IsOwned(self) then MinimapTooltip(self) end
+    elseif button == "RightButton" then
+        SlashCmdList.PIERRESRETRAITE("info")
+    else
+        ns.Toggle()
+    end
+end)
+mm:SetScript("OnEnter", MinimapTooltip)
+mm:SetScript("OnLeave", function() tip:Hide() end)
+
+function ns.ApplyMinimap()
+    if ns.db.minimapHidden then mm:Hide() else PlaceMinimap(); mm:Show() end
+end
+
+function ns.OnLogin()
+    local db = ns.db
+    if db.pos then
+        win:ClearAllPoints()
+        win:SetPoint(db.pos[1], UIParent, db.pos[2], db.pos[3], db.pos[4])
+    end
+    if db.size then win:SetWidth(db.size[1]); win:SetHeight(db.size[2]) end
+    ns.ApplyMinimap()
+end
