@@ -209,10 +209,10 @@ local function RowTooltip(self)
     if #others > 0 then
         tip:AddLine(C(string.format(L("SEEN_ON"), table.concat(others, ", ")), "a9b8c4"), nil, nil, nil, true)
     end
-    local left = self.action == "use" and Remaining(self.cdKind, self.cdValue)
+    local left = self.action == "use" and ns.Remaining(self.cdKind, self.cdValue)
     if left then
         tip:AddLine(" ")
-        tip:AddLine(C(string.format(L("COOLDOWN"), FormatTime(left)), "ff9933"))
+        tip:AddLine(C(string.format(L("COOLDOWN"), ns.FormatTime(left)), "ff9933"))
     elseif self.action == "use" then
         tip:AddLine(" ")
         tip:AddLine(C(L("CLICK_USE"), "35d0a5"))

@@ -1,4 +1,4 @@
-Pierres de retraite by Strez / Stones of Retreat - v1.5
+Pierres de retraite by Strez / Stones of Retreat - v1.5.1
 Addon pour Ascension - Conquest of Azeroth (client 3.3.5a)
 
 === FRANCAIS ===

@@ -3,7 +3,7 @@
 ## Notes: Liste les pierres de retraite de CoA et celles que vous possédez. Commande : /pierres
 ## Notes-enUS: Lists every Stone of Retreat in CoA and the ones you own. Command: /pierres
 ## Author: Strez
-## Version: 1.5
+## Version: 1.5.1
 ## X-Date: 2026-12-15
 ## SavedVariables: PierresRetraiteDB
 
