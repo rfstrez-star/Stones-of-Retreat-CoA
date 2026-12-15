@@ -209,7 +209,11 @@ local function RowTooltip(self)
     if #others > 0 then
         tip:AddLine(C(string.format(L("SEEN_ON"), table.concat(others, ", ")), "a9b8c4"), nil, nil, nil, true)
     end
-    if self.action == "use" then
+    local left = self.action == "use" and Remaining(self.cdKind, self.cdValue)
+    if left then
+        tip:AddLine(" ")
+        tip:AddLine(C(string.format(L("COOLDOWN"), FormatTime(left)), "ff9933"))
+    elseif self.action == "use" then
         tip:AddLine(" ")
         tip:AddLine(C(L("CLICK_USE"), "35d0a5"))
     elseif self.action == "deliver" then
@@ -224,6 +228,7 @@ local function Row(i)
     -- Bouton sécurisé : un clic utilise la pierre (sort ou objet), comme une barre d'action.
     local r = CreateFrame("Button", "PierresRetraiteRow" .. i, content, "SecureActionButtonTemplate")
     r:RegisterForClicks("AnyUp")
+    r.stone = false
     r:SetHeight(ROW_H)
     r:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
     r:SetPoint("RIGHT", content, "RIGHT", 0, 0)
@@ -283,15 +288,56 @@ local function SetAction(r, p)
         if not ns.Usable(p) then action, kind, value = "none", nil, nil end
     end
     r.action = action
+    r.cdKind, r.cdValue = kind, value
     r:SetAttribute("type", kind)
     r:SetAttribute("spell", kind == "spell" and value or nil)
     r:SetAttribute("item", kind == "item" and value or nil)
     r:SetAttribute("shift-type1", "lien")    -- Maj + clic : aucune action, juste le lien
 end
 
+-- Temps de recharge restant (en secondes) de la pierre d'une ligne, ou nil.
+local function Remaining(kind, value)
+    local start, duration
+    if kind == "item" and value then
+        start, duration = GetItemCooldown(tonumber(value:match("%d+")))
+    elseif kind == "spell" and value then
+        start, duration = GetSpellCooldown(value)
+    end
+    if not start or not duration or start == 0 or duration <= 1.5 then return nil end -- 1,5 s = recharge globale
+    local left = start + duration - GetTime()
+    return left > 0 and left or nil
+end
+ns.Remaining = Remaining
+
+local function FormatTime(sec)
+    sec = math.ceil(sec)
+    if sec >= 3600 then return string.format("%d h %02d", math.floor(sec / 3600), math.floor(sec % 3600 / 60)) end
+    return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
+end
+ns.FormatTime = FormatTime
+
+-- Texte de la colonne d'état : minuteur en orange tant que la pierre se recharge.
+local function UpdateStatus(r)
+    local p = r.stone
+    if not p then return end
+    local state = ns.State(p)
+    if state == "char" then
+        local left = Remaining(r.cdKind, r.cdValue)
+        if left then
+            r.status:SetText(C(FormatTime(left), "ff9933"))
+        else
+            r.status:SetText(C(L("ON_CHAR"), STATE_COLOR.char))
+        end
+    elseif state == "account" then
+        r.status:SetText(C(L("ON_ACCOUNT"), STATE_COLOR.account))
+    else
+        r.status:SetText(C(L("MISSING"), "ff5555"))
+    end
+end
+
 local function SetHeaderRow(r, text)
     SetAction(r, nil)
-    r.stone = nil
+    r.stone = false
     r.icon:Hide()
     r.name:SetText(text)
     r.status:SetText("")
@@ -309,14 +355,12 @@ local function SetStoneRow(r, p)
     r.icon:SetDesaturated(state ~= "char")
     if state == "char" then
         r.name:SetText(C(place))
-        r.status:SetText(C(L("ON_CHAR"), STATE_COLOR.char))
     elseif state == "account" then
         r.name:SetText(C(place, "d8d0b0"))
-        r.status:SetText(C(L("ON_ACCOUNT"), STATE_COLOR.account))
     else
         r.name:SetText(C(place, "8a96a0"))
-        r.status:SetText(C(L("MISSING"), "ff5555"))
     end
+    UpdateStatus(r)
     r:EnableMouse(true)
     r:Show()
 end
@@ -329,6 +373,17 @@ local function FactionOrder()
     if mine == "h" then return { "h", "n", "a" } end
     return { "a", "n", "h" }
 end
+
+-- Minuteurs : mis à jour toutes les demi-secondes quand la fenêtre est ouverte.
+local tick = 0
+win:SetScript("OnUpdate", function(self, elapsed)
+    tick = tick + elapsed
+    if tick < 0.5 then return end
+    tick = 0
+    for _, r in ipairs(rows) do
+        if r.stone and r:IsShown() then UpdateStatus(r) end
+    end
+end)
 
 local refreshAfterCombat = false
 function ns.Refresh()
@@ -376,7 +431,7 @@ function ns.Refresh()
             end
         end
     end
-    for i = n + 1, #rows do rows[i]:Hide(); rows[i].stone = nil end
+    for i = n + 1, #rows do rows[i]:Hide(); rows[i].stone = false end
     content:SetHeight(math.max(ROW_H, n * ROW_H))
     UpdateScrollBar()
 end

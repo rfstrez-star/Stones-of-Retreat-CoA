@@ -15,6 +15,7 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
   - **Manquante** (rouge).
 - Filtres **Toutes / Perso / Compte / Manquantes**.
 - **Clic sur une pierre** : l'utiliser si elle est sur le personnage, ou la récupérer depuis la collection cosmétique si elle n'est que sur le compte. **Maj + clic** : lien dans le chat.
+- **Minuteur de recharge** : une pierre en recharge affiche le temps restant à la place de son état.
 - Infobulle : destination, faction, état, et autres personnages du compte qui l'ont.
 - Fenêtre déplaçable et **redimensionnable** (poignée en bas à droite, clic droit pour la taille par défaut), liste avec **barre de défilement** et molette.
 - Bouton autour de la minimap : **clic gauche** fenêtre, **clic droit** résumé, **Maj + clic** français / anglais, **glisser** pour le déplacer.
@@ -54,5 +55,6 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 
 - **Install:** download **[PierresRetraite.zip](https://github.com/rfstrez-star/Stones-of-Retreat-CoA/raw/main/PierresRetraite.zip)** and extract it into `Interface\AddOns`. You must end up with `Interface\AddOns\PierresRetraite\PierresRetraite.toc`.
 - **Click a stone** to use it, or to claim it from your Vanity collection. Shift-click links it in chat.
+- A stone on cooldown shows the time left instead of its status.
 - **Language:** `/pierres lang en` or shift-click the minimap button.
 - **Commands:** `/pierres`, `/pdr` or `/retraite` toggles the window. Type `/pierres help` for the full list.

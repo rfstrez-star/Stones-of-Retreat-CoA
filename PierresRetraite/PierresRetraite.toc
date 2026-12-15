@@ -1,10 +1,10 @@
 ## Interface: 30300
-## Title: Pierres de retraite by |cff35d0a5Strez|r |cffa0a0a0(MAJ du 14/12/2026)|r
+## Title: Pierres de retraite by |cff35d0a5Strez|r |cffa0a0a0(MAJ du 15/12/2026)|r
 ## Notes: Liste les pierres de retraite de CoA et celles que vous possédez. Commande : /pierres
 ## Notes-enUS: Lists every Stone of Retreat in CoA and the ones you own. Command: /pierres
 ## Author: Strez
-## Version: 1.4
-## X-Date: 2026-12-14
+## Version: 1.5
+## X-Date: 2026-12-15
 ## SavedVariables: PierresRetraiteDB
 
 Strez.lua
