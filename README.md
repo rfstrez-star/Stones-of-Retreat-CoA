@@ -4,7 +4,7 @@ Addon World of Warcraft pour **Ascension – Conquest of Azeroth** (client 3.3.5
 
 Il liste les **pierres de retraite** utilisables par votre faction (et les neutres) et indique, pour chacune, si elle est sur votre personnage, seulement dans la collection cosmétique du compte, ou manquante.
 
-![Icône de l'addon](images/icone.png)
+![Fenêtre de l'addon Pierres de retraite en jeu](images/apercu.jpg)
 
 ## Fonctionnalités
 
@@ -50,6 +50,8 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 - Les données sont enregistrées dans `WTF\Account\<compte>\SavedVariables\PierresRetraite.lua`.
 
 ## English
+
+![Stones of Retreat window in game](images/apercu.jpg)
 
 **Stones of Retreat by Strez** lists the Stones of Retreat usable by your faction (and neutral ones) on Ascension – Conquest of Azeroth (client 3.3.5a), and shows whether each one is on your character, only in your account's Vanity collection, or missing.
 
