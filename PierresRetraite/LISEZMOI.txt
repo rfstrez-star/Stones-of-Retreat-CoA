@@ -1,4 +1,4 @@
-Pierres de retraite by Strez / Stones of Retreat - v1.5.1
+Pierres de retraite by Strez / Stones of Retreat - v1.5.2
 Addon pour Ascension - Conquest of Azeroth (client 3.3.5a)
 
 === FRANCAIS ===
@@ -25,6 +25,10 @@ glisser = deplacer.
 Commandes : /pierres (ou /pdr, /retraite), /pierres info, /pierres manquantes, /pierres scan,
 /pierres lang fr|en, /pierres minimap, /pierres debug.
 
+Contact : addons.coa.strez@gmail.com
+Page de l'addon : https://github.com/rfstrez-star/Stones-of-Retreat-CoA
+Nos autres addons CoA : https://github.com/rfstrez-star?tab=repositories
+
 === ENGLISH ===
 
 Install: the folder must be named exactly "PierresRetraite" and sit here:
@@ -45,3 +49,7 @@ Window: drag the bottom-right handle to resize it (right-click = default size);
 use the mouse wheel or the bar on the right to scroll the list.
 Commands: /pierres (or /pdr, /retraite), /pierres info, /pierres missing, /pierres scan,
 /pierres lang en|fr, /pierres minimap, /pierres debug.
+
+Contact: addons.coa.strez@gmail.com
+Addon page: https://github.com/rfstrez-star/Stones-of-Retreat-CoA
+Our other CoA addons: https://github.com/rfstrez-star?tab=repositories

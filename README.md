@@ -68,6 +68,6 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 - **Contact :** [addons.coa.strez@gmail.com](mailto:addons.coa.strez@gmail.com)
 - **Nos addons CoA / Our CoA addons:**
   - [Stones of Retreat CoA](https://github.com/rfstrez-star/Stones-of-Retreat-CoA) : pierres de retraite / Stones of Retreat
-  - [CoA Traduction FR by Strez](https://github.com/rfstrez-star/CoA-Traduction-FR-By-Strez) : traduction française du jeu / French translation of the game
-  - [Jetons du Bazar CoA](https://github.com/rfstrez-star/Jetons-du-Bazar-CoA) : suivi des jetons du Bazar / Bazaar token tracker
+  - [CoA Translate by Strez](https://github.com/rfstrez-star/CoA-Traduction-FR-By-Strez) : traduction du jeu (FR, DE, ES, RU, IT, PT) / game translation
+  - [Bazaar Token / Jetons du Bazar](https://github.com/rfstrez-star/Jetons-du-Bazar-CoA) : suivi des jetons du Bazar / Bazaar token tracker
   - [Tous les dépôts / All repositories](https://github.com/rfstrez-star?tab=repositories)
