@@ -9,6 +9,7 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 ## Fonctionnalités
 
 - Liste des pierres de retraite de votre faction et des pierres neutres, rangées par groupe.
+- Les pierres des extensions pas encore ouvertes (Outreterre, Norfendre) sont **dans un groupe à part** en bas de la liste et ne comptent pas dans les totaux.
 - Trois états pour chaque pierre :
   - **Sur le perso** (vert) : apprise par ce personnage, ou dans ses sacs ou sa banque ;
   - **Sur le compte** (jaune) : dans la collection cosmétique du compte, pas encore sur ce personnage ;
@@ -61,6 +62,7 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 
 - **Install:** download **[PierresRetraite.zip](https://github.com/rfstrez-star/Stones-of-Retreat-CoA/raw/main/PierresRetraite.zip)** and extract it into `Interface\AddOns`. You must end up with `Interface\AddOns\PierresRetraite\PierresRetraite.toc`.
 - **Click a stone** to use it, or to claim it from your Vanity collection. Shift-click links it in chat.
+- Stones for expansions that are not open yet (Outland, Northrend) sit in **their own group** at the bottom of the list and are not counted in the totals.
 - A stone on cooldown shows the time left instead of its status.
 - **Languages:** English, French, German, Spanish, Russian, Italian and Portuguese, place names included. Use the button at the bottom right of the window, shift-click the minimap button, or type `/pierres lang en` (`fr`, `de`, `es`, `ru`, `it`, `pt`, `auto`). In automatic mode the addon follows CoA Translate's language, or else the game's.
 - **Commands:** `/pierres`, `/pdr` or `/retraite` toggles the window. Type `/pierres help` for the full list.

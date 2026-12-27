@@ -14,6 +14,8 @@ et indique pour chacune :
   - Sur le perso (vert) : apprise par ce personnage ou dans ses sacs / sa banque ;
   - Sur le compte (jaune) : dans la collection cosmetique du compte, pas encore sur ce personnage ;
   - Manquante (rouge).
+Les pierres des extensions pas encore ouvertes (Outreterre, Norfendre) sont dans un groupe a part,
+en bas de la liste, et ne comptent pas dans les totaux.
 
 Clic sur une pierre : l'utiliser (si elle est sur le personnage) ou la recuperer depuis la
 collection cosmetique (si elle n'est que sur le compte). Maj + clic : lien dans le chat.
@@ -48,6 +50,8 @@ and shows for each one:
   - On character (green): learned by this character, or in its bags / bank;
   - On account (yellow): in your account's Vanity collection, not yet on this character;
   - Missing (red).
+Stones for expansions that are not open yet (Outland, Northrend) are in their own group at the
+bottom of the list and are not counted in the totals.
 
 Click a stone to use it (if it is on this character) or to claim it from your Vanity
 collection (if it is only on the account). Shift-click: link it in chat.

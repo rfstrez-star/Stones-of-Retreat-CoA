@@ -246,11 +246,12 @@ function ns.Usable(p)
     return p.fac == "n" or not mine or p.fac == mine
 end
 
--- Nombre de pierres sur le personnage, sur le compte (personnage compris) et au total.
+-- Nombre de pierres sur le personnage, sur le compte (personnage compris) et au total,
+-- sans celles des extensions pas encore ouvertes.
 function ns.Counts(onlyUsable)
     local onChar, onAccount, total = 0, 0, 0
     for _, p in ipairs(ns.PIERRES) do
-        if not onlyUsable or ns.Usable(p) then
+        if not p.bientot and (not onlyUsable or ns.Usable(p)) then
             total = total + 1
             local s = ns.State(p)
             if s == "char" then onChar = onChar + 1 end
@@ -332,7 +333,7 @@ SlashCmdList.PIERRESRETRAITE = function(msg)
     elseif cmd == "manquantes" or cmd == "missing" then
         for _, p in ipairs(ns.PIERRES) do
             local s = ns.State(p)
-            if ns.Usable(p) and s ~= "char" then
+            if ns.Usable(p) and not p.bientot and s ~= "char" then
                 DEFAULT_CHAT_FRAME:AddMessage("  " .. C(ns.FullName(p), s and "ffd100" or "ff5555")
                     .. (s and C("  (" .. L("ON_ACCOUNT") .. ")", "a0a0a0") or ""))
             end

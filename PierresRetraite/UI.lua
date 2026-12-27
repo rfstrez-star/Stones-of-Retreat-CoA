@@ -11,6 +11,9 @@ local FACTION = {
     n = { key = "NEUTRAL",  color = "c8c8c8", icon = "Interface\\Icons\\inv_item_stonen" },
 }
 
+-- Groupe à part, en bas de liste : extensions pas encore ouvertes.
+local GROUPE_BIENTOT = { key = "SOON", color = "c79bff" }
+
 local filter = "all"
 
 ------------------------------------------------------------------------
@@ -42,8 +45,8 @@ AppliquerPolices()
 -- Infobulle à nous : CoA_FR traduit celles du jeu (GameTooltip), ce qui
 -- remettait du français en mode anglais.
 local tip = CreateFrame("GameTooltip", "PierresRetraiteTooltip", UIParent, "GameTooltipTemplate")
-S.Fond(tip, 0.95)
 local function ShowTip()
+    S.Fond(tip, 0.95) -- à chaque fois : le jeu remet ses couleurs quand l'infobulle se ferme
     for i = 1, tip:NumLines() do
         local police = i == 1 and polices.GameTooltipHeaderText or polices.GameTooltipText
         for _, cote in ipairs({ "Left", "Right" }) do
@@ -285,6 +288,7 @@ local function RowTooltip(self)
     if dest then tip:AddLine(C(string.format(L("T_DEST"), dest), "ffd100"), nil, nil, nil, true) end
     local fac = p.fac == "a" and L("ONLY_A") or p.fac == "h" and L("ONLY_H") or L("ANY")
     tip:AddLine(C(fac, FACTION[p.fac].color))
+    if p.bientot then tip:AddLine(C(L("T_SOON"), GROUPE_BIENTOT.color), nil, nil, nil, true) end
     tip:AddLine(" ")
     local state, n = ns.State(p)
     if state == "char" then
@@ -424,6 +428,8 @@ local function UpdateStatus(r)
         end
     elseif state == "account" then
         r.status:SetText(C(L("ON_ACCOUNT"), STATE_COLOR.account))
+    elseif p.bientot then
+        r.status:SetText(C("-", "8a96a0"))
     else
         r.status:SetText(C(L("MISSING"), "ff5555"))
     end
@@ -462,10 +468,14 @@ end
 ------------------------------------------------------------------------
 -- Rafraîchissement
 ------------------------------------------------------------------------
-local function FactionOrder()
+local function GroupOrder()
     local mine = ns.PlayerFaction()
-    if mine == "h" then return { "h", "n", "a" } end
-    return { "a", "n", "h" }
+    if mine == "h" then return { "h", "n", "a", "bientot" } end
+    return { "a", "n", "h", "bientot" }
+end
+
+local function Group(p)
+    return p.bientot and "bientot" or p.fac
 end
 
 -- Minuteurs : mis à jour toutes les demi-secondes quand la fenêtre est ouverte.
@@ -508,13 +518,14 @@ function ns.Refresh()
     end
 
     local n = 0
-    for _, fac in ipairs(FactionOrder()) do
-        local group, groupOwned = {}, 0
+    for _, key in ipairs(GroupOrder()) do
+        local group, groupOwned, count = {}, 0, 0
         for _, p in ipairs(ns.PIERRES) do
-            if p.fac == fac and ns.Usable(p) then
+            if Group(p) == key and ns.Usable(p) then
+                count = count + 1
                 local o = ns.State(p)
                 if o then groupOwned = groupOwned + 1 end
-                if filter == "all" or filter == o or (filter == "missing" and not o) then
+                if filter == "all" or filter == o or (filter == "missing" and not o and not p.bientot) then
                     group[#group + 1] = p
                 end
             end
@@ -522,11 +533,7 @@ function ns.Refresh()
         if #group > 0 then
             table.sort(group, function(a, b) return ns.Place(a) < ns.Place(b) end)
             n = n + 1
-            local info = FACTION[fac]
-            local count = 0
-            for _, p in ipairs(ns.PIERRES) do
-                if p.fac == fac then count = count + 1 end
-            end
+            local info = FACTION[key] or GROUPE_BIENTOT
             SetHeaderRow(Row(n), C(L(info.key), info.color) .. C(string.format("  (%d / %d)", groupOwned, count), "a0a0a0"))
             for _, p in ipairs(group) do
                 n = n + 1
