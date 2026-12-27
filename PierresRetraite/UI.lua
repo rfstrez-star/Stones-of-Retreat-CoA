@@ -492,7 +492,13 @@ function ns.Refresh()
     local onChar, onAccount, total = ns.Counts(true)
     summary:SetText(C(string.format(L("SUMMARY2"), onChar, onAccount, total)))
     for key, b in pairs(filterButtons) do
+        b:SetNormalFontObject(polices.GameFontNormal)
+        b:SetHighlightFontObject(polices.GameFontHighlight)
         b:SetText(C(L(b.key), key == filter and "35d0a5" or "ffffff"))
+        if b:GetTextWidth() > b:GetWidth() - 12 then -- mot long (« Personaggio ») : police plus petite
+            b:SetNormalFontObject(polices.GameFontHighlightSmall)
+            b:SetHighlightFontObject(polices.GameFontHighlightSmall)
+        end
     end
     local fac = ns.PlayerFaction()
     mineText:SetText(C(string.format(L("FOR_FACTION"), L(fac == "h" and "HORDE" or fac == "a" and "ALLIANCE" or "NEUTRAL")), "a9b8c4"))

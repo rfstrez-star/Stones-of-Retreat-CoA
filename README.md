@@ -21,6 +21,10 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 - Bouton autour de la minimap : **clic gauche** fenêtre, **clic droit** résumé, **Maj + clic** choix de la langue, **glisser** pour le déplacer.
 - Interface en **sept langues** : français, anglais, allemand, espagnol, russe, italien et portugais, noms de lieux compris. Le bouton en bas à droite de la fenêtre ouvre le menu des langues. En automatique, l'addon suit la langue de CoA Translate, sinon celle du jeu.
 
+![Infobulle d'une pierre et menu des langues](images/details-fr.jpg)
+
+![La fenêtre de l'addon dans les sept langues](images/langues-fr.jpg)
+
 ## Installation
 
 1. Téléchargez **[PierresRetraite.zip](https://github.com/rfstrez-star/Stones-of-Retreat-CoA/raw/main/PierresRetraite.zip)** (fichier `PierresRetraite.zip` à la racine du dépôt).
@@ -51,7 +55,7 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 
 ## English
 
-![Stones of Retreat window in game](images/apercu.jpg)
+![Stones of Retreat window in game](images/apercu-en.jpg)
 
 **Stones of Retreat by Strez** lists the Stones of Retreat usable by your faction (and neutral ones) on Ascension – Conquest of Azeroth (client 3.3.5a), and shows whether each one is on your character, only in your account's Vanity collection, or missing.
 
@@ -60,6 +64,8 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 - A stone on cooldown shows the time left instead of its status.
 - **Languages:** English, French, German, Spanish, Russian, Italian and Portuguese, place names included. Use the button at the bottom right of the window, shift-click the minimap button, or type `/pierres lang en` (`fr`, `de`, `es`, `ru`, `it`, `pt`, `auto`). In automatic mode the addon follows CoA Translate's language, or else the game's.
 - **Commands:** `/pierres`, `/pdr` or `/retraite` toggles the window. Type `/pierres help` for the full list.
+
+![The addon window in all seven languages](images/langues-en.jpg)
 
 ---
 
