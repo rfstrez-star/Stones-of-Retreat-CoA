@@ -1,10 +1,16 @@
 ## Interface: 30300
-## Title: Pierres de retraite by |cff35d0a5Strez|r |cffa0a0a0(MAJ du 19/12/2026)|r
+## Title: Pierres de retraite by |cff35d0a5Strez|r |cffa0a0a0(MAJ du 27/12/2026)|r
 ## Notes: Liste les pierres de retraite de CoA et celles que vous possédez. Commande : /pierres
 ## Notes-enUS: Lists every Stone of Retreat in CoA and the ones you own. Command: /pierres
+## Notes-deDE: Zeigt alle Steine des Rückzugs in CoA und welche Ihr besitzt. Befehl: /pierres
+## Notes-esES: Muestra todas las piedras de retiro de CoA y las que tienes. Comando: /pierres
+## Notes-esMX: Muestra todas las piedras de retiro de CoA y las que tienes. Comando: /pierres
+## Notes-ruRU: Список всех камней отступления CoA с отметкой имеющихся. Команда: /pierres
+## Notes-itIT: Elenca tutte le Pietre del Ritiro di CoA e quelle che possiedi. Comando: /pierres
+## Notes-ptBR: Lista todas as Pedras de Retiro de CoA e as que você tem. Comando: /pierres
 ## Author: Strez
-## Version: 1.5.2
-## X-Date: 2026-12-19
+## Version: 1.6
+## X-Date: 2026-12-27
 ## X-Email: addons.coa.strez@gmail.com
 ## X-Website: https://github.com/rfstrez-star/Stones-of-Retreat-CoA
 ## SavedVariables: PierresRetraiteDB
@@ -12,5 +18,6 @@
 Strez.lua
 Locales.lua
 Data.lua
+Noms.lua
 Core.lua
 UI.lua

@@ -1,4 +1,4 @@
-Pierres de retraite by Strez / Stones of Retreat - v1.5.2
+Pierres de retraite by Strez / Stones of Retreat - v1.6
 Addon pour Ascension - Conquest of Azeroth (client 3.3.5a)
 
 === FRANCAIS ===
@@ -14,16 +14,22 @@ et indique pour chacune :
   - Sur le perso (vert) : apprise par ce personnage ou dans ses sacs / sa banque ;
   - Sur le compte (jaune) : dans la collection cosmetique du compte, pas encore sur ce personnage ;
   - Manquante (rouge).
+Les pierres des extensions pas encore ouvertes (Outreterre, Norfendre) sont dans un groupe a part,
+en bas de la liste, et ne comptent pas dans les totaux.
 
 Clic sur une pierre : l'utiliser (si elle est sur le personnage) ou la recuperer depuis la
 collection cosmetique (si elle n'est que sur le compte). Maj + clic : lien dans le chat.
 Une pierre en recharge affiche le temps restant (en orange) a la place de son etat.
 Fenetre : poignee en bas a droite pour la redimensionner (clic droit = taille par defaut),
 molette ou barre a droite pour faire defiler la liste.
-Bouton minimap : clic gauche = fenetre, clic droit = resume, Maj + clic = francais / anglais,
+Bouton minimap : clic gauche = fenetre, clic droit = resume, Maj + clic = choix de la langue,
 glisser = deplacer.
 Commandes : /pierres (ou /pdr, /retraite), /pierres info, /pierres manquantes, /pierres scan,
-/pierres lang fr|en, /pierres minimap, /pierres debug.
+/pierres lang fr|en|de|es|ru|it|pt|auto, /pierres minimap, /pierres debug.
+
+Langues : francais, anglais, allemand, espagnol, russe, italien, portugais (bouton en bas a droite
+de la fenetre). En automatique, l'addon suit la langue de CoA Translate, sinon celle du jeu.
+La police DejaVu (dossier Media) sert a afficher le russe ; sa licence est dans le meme dossier.
 
 Contact : addons.coa.strez@gmail.com
 Page de l'addon : https://github.com/rfstrez-star/Stones-of-Retreat-CoA
@@ -34,13 +40,18 @@ Nos autres addons CoA : https://github.com/rfstrez-star?tab=repositories
 Install: the folder must be named exactly "PierresRetraite" and sit here:
   ...\Interface\AddOns\PierresRetraite\PierresRetraite.toc
 Restart the game, enable "Pierres de retraite by Strez" in the AddOns list, then type /pierres.
-Type /pierres lang en (or shift-click the minimap button) to switch to English.
+Languages: English, French, German, Spanish, Russian, Italian, Portuguese. Use the button at the
+bottom right of the window, shift-click the minimap button, or type /pierres lang en.
+In automatic mode the addon follows CoA Translate's language, or else the game's.
+The DejaVu font (Media folder) is used to display Russian; its licence is in the same folder.
 
 The window lists the Stones of Retreat usable by your faction (and the neutral ones),
 and shows for each one:
   - On character (green): learned by this character, or in its bags / bank;
   - On account (yellow): in your account's Vanity collection, not yet on this character;
   - Missing (red).
+Stones for expansions that are not open yet (Outland, Northrend) are in their own group at the
+bottom of the list and are not counted in the totals.
 
 Click a stone to use it (if it is on this character) or to claim it from your Vanity
 collection (if it is only on the account). Shift-click: link it in chat.
@@ -48,7 +59,7 @@ A stone on cooldown shows the time left (in orange) instead of its status.
 Window: drag the bottom-right handle to resize it (right-click = default size);
 use the mouse wheel or the bar on the right to scroll the list.
 Commands: /pierres (or /pdr, /retraite), /pierres info, /pierres missing, /pierres scan,
-/pierres lang en|fr, /pierres minimap, /pierres debug.
+/pierres lang fr|en|de|es|ru|it|pt|auto, /pierres minimap, /pierres debug.
 
 Contact: addons.coa.strez@gmail.com
 Addon page: https://github.com/rfstrez-star/Stones-of-Retreat-CoA

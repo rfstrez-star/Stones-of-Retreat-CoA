@@ -2,6 +2,8 @@
 -- Liste et textes tirés du jeu (relevés par CoA_FR) ; numéros d'objet et de sort tirés du cache du client.
 -- fac : a = Alliance, h = Horde, n = neutre. en / fr : nom du lieu.
 -- id : objet de la collection cosmétique ; sort : sort appris par le personnage à l'utilisation.
+-- bientot : lieu d'une extension pas encore ouverte (Outreterre, Norfendre) ; pierre listée à part,
+-- hors des totaux. Retirer la marque quand le lieu devient accessible.
 -- Les numéros manquants sont appris en jeu.
 local _, ns = ...
 
@@ -76,7 +78,7 @@ ns.PIERRES = {
     { en = "Talrendis Point", fr = "Halte de Talrendis", fac = "a", dest_en = "Returns you to Talrendis Point in Azshara.", dest_fr = "Halte de Talrendis (Azshara).", id = 1780021, sort = 1777056 },
     { en = "Tarren Mill", fr = "Moulin-de-Tarren", fac = "h", dest_en = "Returns you to Tarren Mill in Hillsbrad Foothills.", dest_fr = "Moulin-de-Tarren (Contreforts de Hautebrande).", id = 1780047, sort = 1777082 },
     { en = "Thalanaar", fr = "Thalanaar", fac = "a", dest_en = "Returns you to Thalanaar in Feralas.", dest_fr = "Thalanaar (Féralas).", id = 1780011, sort = 1777046 },
-    { en = "The Argent Stand", fr = "Le Séjour d'Argent", fac = "n" },
+    { en = "The Argent Stand", fr = "Le Séjour d'Argent", fac = "n", bientot = true },
     { en = "The Bulwark", fr = "La Barricade", fac = "h", dest_en = "Returns you to The Bulwark in Tirisfal Glades.", dest_fr = "La Barricade (Clairières de Tirisfal).", id = 1780059, sort = 1777094 },
     { en = "The Crossroads", fr = "La Croisée", fac = "h", dest_en = "Returns you to The Crossroads in the Northern Barrens.", dest_fr = "La Croisée (Tarides du Nord).", id = 1780016, sort = 1777051 },
     { en = "The Harborage", fr = "Le Havre boueux", fac = "a", dest_en = "Returns you to The Harborage in the Swamp of Sorrows.", dest_fr = "Le Havre boueux (Marais des Chagrins).", id = 1780057, sort = 1777092 },
@@ -87,8 +89,30 @@ ns.PIERRES = {
     { en = "Thorium Point", fr = "Halte du Thorium", fac = "n", dest_en = "Returns you to Thorium Point in the Searing Gorge.", dest_fr = "Halte du Thorium (Gorge des Vents brûlants).", id = 777011, sort = 777011 },
     { en = "Thunder Bluff", fr = "Les Pitons-du-Tonnerre", fac = "h", dest_en = "Returns you to Thunder Bluff in Mulgore.", dest_fr = "Les Pitons-du-Tonnerre (Mulgore).", id = 777002, sort = 777002 },
     { en = "Undercity", fr = "Fossoyeuse", fac = "h", dest_en = "Returns you to the Trade Quarter in Undercity.", dest_fr = "Quartier des Marchands (Fossoyeuse).", id = 777001, sort = 777001 },
-    { en = "Unu'pe", fr = "Unu'pe", fac = "n" },
+    { en = "Unu'pe", fr = "Unu'pe", fac = "n", bientot = true },
     { en = "Valormok", fr = "Valormok", fac = "h", dest_en = "Returns you to Valormok in Azshara.", dest_fr = "Valormok (Azshara).", id = 1780022, sort = 1777057 },
     { en = "Yojamba Isle", fr = "Île de Yojamba", fac = "n", dest_en = "Returns you to Yojamba Isle in Northern Stranglethorn.", dest_fr = "Île de Yojamba (Strangleronce septentrionale).", id = 1777023, sort = 1777023 },
     { en = "Zoram'gar Outpost", fr = "Avant-poste de Zoram'gar", fac = "h", dest_en = "Returns you to Zoram'gar Outpost in Ashenvale.", dest_fr = "Avant-poste de Zoram'gar (Orneval).", id = 1780029, sort = 1777064 },
+    -- Outreterre et capitales de l'extension : listées par la collection cosmétique du jeu.
+    { en = "Allerian Stronghold", fr = "Bastion Allérien", fac = "a", bientot = true, dest_en = "Returns you to Allerian Stronghold in Terokkar Forest.", dest_fr = "Bastion Allérien (Forêt de Terokkar).", id = 102178, sort = 102178 },
+    { en = "Altar of Sha'tar", fr = "Autel de Sha'tar", fac = "n", bientot = true, dest_en = "Returns you to Altar of Sha'tar in Shadowmoon Valley.", dest_fr = "Autel de Sha'tar (Vallée d'Ombrelune).", id = 1175646, sort = 777018 },
+    { en = "Area 52", fr = "Zone 52", fac = "n", bientot = true, dest_en = "Returns you to Area 52 in Netherstorm.", dest_fr = "Zone 52 (Raz-de-Néant).", id = 777017, sort = 777017 },
+    { en = "Cenarion Refuge", fr = "Refuge Cénarien", fac = "n", bientot = true, dest_en = "Returns you to Cenarion Refuge in Zangarmarsh.", dest_fr = "Refuge Cénarien (Marécage de Zangar).", id = 102180, sort = 102180 },
+    { en = "Cosmowrench", fr = "Cosmovrille", fac = "n", bientot = true, dest_en = "Returns you to Cosmowrench in Netherstorm.", dest_fr = "Cosmovrille (Raz-de-Néant).", id = 102181, sort = 102181 },
+    { en = "Evergrove", fr = "Bosquet éternel", fac = "n", bientot = true, dest_en = "Returns you to Evergrove in Blade's Edge Mountains.", dest_fr = "Bosquet éternel (Les Tranchantes).", id = 102182, sort = 102182 },
+    { en = "Garadar", fr = "Garadar", fac = "h", bientot = true, dest_en = "Returns you to Garadar in Nagrand.", dest_fr = "Garadar (Nagrand).", id = 102184, sort = 102184 },
+    { en = "Honor Hold", fr = "Bastion de l'Honneur", fac = "a", bientot = true, dest_en = "Returns you to Honor Hold in Hellfire Peninsula.", dest_fr = "Bastion de l'Honneur (Péninsule des Flammes infernales).", id = 102185, sort = 102185 },
+    { en = "Ogri'la", fr = "Ogri'la", fac = "n", bientot = true, dest_en = "Returns you to Ogri'la in Blade's Edge Mountains.", dest_fr = "Ogri'la (Les Tranchantes).", id = 102186, sort = 102186 },
+    { en = "Orebor Harborage", fr = "Havre d'Orebor", fac = "a", bientot = true, dest_en = "Returns you to Orebor Harborage in Zangarmarsh.", dest_fr = "Havre d'Orebor (Marécage de Zangar).", id = 102187, sort = 102187 },
+    { en = "Sanctum of the Stars", fr = "Sanctum des Étoiles", fac = "n", bientot = true, dest_en = "Returns you to Sanctum of the Stars in Shadowmoon Valley.", dest_fr = "Sanctum des Étoiles (Vallée d'Ombrelune).", id = 1175645, sort = 777019 },
+    { en = "Shadowmoon Village", fr = "Village d'Ombrelune", fac = "h", bientot = true, dest_en = "Returns you to Shadowmoon Village in Shadowmoon Valley.", dest_fr = "Village d'Ombrelune (Vallée d'Ombrelune).", id = 102189, sort = 102189 },
+    { en = "Shattrath", fr = "Shattrath", fac = "n", bientot = true, dest_en = "Returns you to Shattrath in Terokkar Forest.", dest_fr = "Shattrath (Forêt de Terokkar).", id = 777016, sort = 777016 },
+    { en = "Silvermoon City", fr = "Lune-d'Argent", fac = "h", bientot = true, dest_en = "Returns you to Silvermoon City in Eversong Woods.", dest_fr = "Lune-d'Argent (Bois des Chants éternels).", id = 777014, sort = 777014 },
+    { en = "Stonebreaker Hold", fr = "Fort des Brise-pierres", fac = "h", bientot = true, dest_en = "Returns you to Stonebreaker Hold in Terokkar Forest.", dest_fr = "Fort des Brise-pierres (Forêt de Terokkar).", id = 102190, sort = 102190 },
+    { en = "Telaar", fr = "Telaar", fac = "a", bientot = true, dest_en = "Returns you to Telaar in Nagrand.", dest_fr = "Telaar (Nagrand).", id = 102193, sort = 102193 },
+    { en = "The Exodar", fr = "L'Exodar", fac = "a", bientot = true, dest_en = "Returns you to The Exodar in Azuremyst Isle.", dest_fr = "L'Exodar (Île de Brume-azur).", id = 777015, sort = 777015 },
+    { en = "The Stormspire", fr = "La Foudreflèche", fac = "n", bientot = true, dest_en = "Returns you to The Stormspire in Netherstorm.", dest_fr = "La Foudreflèche (Raz-de-Néant).", id = 102196, sort = 102196 },
+    { en = "Thrallmar", fr = "Thrallmar", fac = "h", bientot = true, dest_en = "Returns you to Thrallmar in Hellfire Peninsula.", dest_fr = "Thrallmar (Péninsule des Flammes infernales).", id = 102197, sort = 102197 },
+    { en = "Wildhammer Stronghold", fr = "Bastion des Marteaux-hardis", fac = "a", bientot = true, dest_en = "Returns you to Wildhammer Stronghold in Shadowmoon Valley.", dest_fr = "Bastion des Marteaux-hardis (Vallée d'Ombrelune).", id = 102200, sort = 102200 },
+    { en = "Zabra'jin", fr = "Zabra'jin", fac = "h", bientot = true, dest_en = "Returns you to Zabra'jin in Zangarmarsh.", dest_fr = "Zabra'jin (Marécage de Zangar).", id = 102201, sort = 102201 },
 }

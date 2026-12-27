@@ -11,12 +11,51 @@ local FACTION = {
     n = { key = "NEUTRAL",  color = "c8c8c8", icon = "Interface\\Icons\\inv_item_stonen" },
 }
 
+-- Groupe à part, en bas de liste : extensions pas encore ouvertes.
+local GROUPE_BIENTOT = { key = "SOON", color = "c79bff" }
+
 local filter = "all"
+
+------------------------------------------------------------------------
+-- Polices : celles du jeu, sauf en russe sur un client dont les polices
+-- n'ont pas le cyrillique (celle fournie dans Media prend le relais).
+------------------------------------------------------------------------
+local CYRILLIQUE = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DejaVuSansCondensed.ttf"
+local polices = {}
+for _, nom in ipairs({ "GameFontNormal", "GameFontNormalLarge", "GameFontHighlight", "GameFontHighlightSmall",
+                       "GameTooltipHeaderText", "GameTooltipText" }) do
+    local police = CreateFont("PierresRetraite" .. nom)
+    police:SetFontObject(_G[nom])
+    polices[nom] = police
+end
+-- Toujours en cyrillique : « Русский » doit rester lisible dans le menu des langues.
+local policeLangues = CreateFont("PierresRetraitePoliceLangues")
+policeLangues:SetFontObject(GameFontHighlightSmall)
+policeLangues:SetFont(CYRILLIQUE, 11, "")
+
+local function AppliquerPolices()
+    local russe = ns.Lang() == "ru" and GetLocale() ~= "ruRU"
+    for nom, police in pairs(polices) do
+        local fichier, taille, options = _G[nom]:GetFont()
+        police:SetFont(russe and CYRILLIQUE or fichier, taille, options)
+    end
+end
+AppliquerPolices()
 
 -- Infobulle à nous : CoA_FR traduit celles du jeu (GameTooltip), ce qui
 -- remettait du français en mode anglais.
 local tip = CreateFrame("GameTooltip", "PierresRetraiteTooltip", UIParent, "GameTooltipTemplate")
-S.Fond(tip, 0.95)
+local function ShowTip()
+    S.Fond(tip, 0.95) -- à chaque fois : le jeu remet ses couleurs quand l'infobulle se ferme
+    for i = 1, tip:NumLines() do
+        local police = i == 1 and polices.GameTooltipHeaderText or polices.GameTooltipText
+        for _, cote in ipairs({ "Left", "Right" }) do
+            local texte = _G["PierresRetraiteTooltipText" .. cote .. i]
+            if texte then texte:SetFontObject(police) end
+        end
+    end
+    tip:Show()
+end
 local STATE_COLOR = { char = "33ff33", account = "ffd100" }
 
 ------------------------------------------------------------------------
@@ -44,7 +83,7 @@ logo:SetTexture(ICONE)
 logo:SetWidth(HEADER_H - 6); logo:SetHeight(HEADER_H - 6)
 logo:SetPoint("TOPLEFT", 8, -4)
 
-local title = win:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+local title = win:CreateFontString(nil, "ARTWORK", "PierresRetraiteGameFontNormalLarge")
 title:SetPoint("TOPLEFT", 44, -10)
 title:SetTextColor(1, 1, 1)
 
@@ -53,12 +92,14 @@ S.Croix(croix)
 croix:SetPoint("TOPRIGHT", -6, -6)
 croix:SetScript("OnClick", function() win:Hide() end)
 
-local summary = win:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+local summary = win:CreateFontString(nil, "ARTWORK", "PierresRetraiteGameFontHighlight")
 summary:SetPoint("TOPLEFT", 14, -46)
 
 local function MakeButton(width)
     local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
     b:SetWidth(width); b:SetHeight(22)
+    b:SetNormalFontObject(polices.GameFontNormal)
+    b:SetHighlightFontObject(polices.GameFontHighlight)
     S.Bouton(b)
     return b
 end
@@ -75,7 +116,7 @@ for i, def in ipairs(FILTERS) do
 end
 
 -- Seules les pierres utilisables par la faction du personnage sont listées.
-local mineText = win:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+local mineText = win:CreateFontString(nil, "ARTWORK", "PierresRetraiteGameFontHighlightSmall")
 mineText:SetPoint("TOPLEFT", 14, -98)
 
 -- Liste avec défilement : molette ou barre à droite
@@ -156,7 +197,7 @@ end)
 grip:SetScript("OnEnter", function(self)
     tip:SetOwner(self, "ANCHOR_RIGHT")
     tip:AddLine(C(L("TIP_RESIZE")))
-    tip:Show()
+    ShowTip()
 end)
 grip:SetScript("OnLeave", function() tip:Hide() end)
 
@@ -173,9 +214,65 @@ scanBtn:SetScript("OnClick", function() ns.Scan(true) end)
 
 local langBtn = MakeButton(110)
 langBtn:SetPoint("BOTTOMRIGHT", -24, 12)
-langBtn:SetScript("OnClick", function()
-    SlashCmdList.PIERRESRETRAITE("lang " .. (ns.Lang() == "fr" and "en" or "fr"))
+langBtn:SetNormalFontObject(policeLangues)
+langBtn:SetHighlightFontObject(policeLangues)
+
+------------------------------------------------------------------------
+-- Menu des langues : ouvert par le bouton du bas ou par Maj + clic sur la minimap
+------------------------------------------------------------------------
+local menu = CreateFrame("Frame", "PierresRetraiteLangues", UIParent)
+menu:SetFrameStrata("FULLSCREEN_DIALOG")
+menu:SetClampedToScreen(true)
+menu:EnableMouse(true)
+menu:SetWidth(130)
+S.Fond(menu, 1)
+menu:Hide()
+
+local menuLignes = {}
+local function LigneMenu(i, code)
+    local b = CreateFrame("Button", nil, menu)
+    b:SetHeight(18)
+    b:SetPoint("TOPLEFT", 2, -2 - (i - 1) * 18)
+    b:SetPoint("TOPRIGHT", -2, -2 - (i - 1) * 18)
+    local survol = b:CreateTexture(nil, "HIGHLIGHT")
+    survol:SetTexture("Interface\\Buttons\\WHITE8X8")
+    survol:SetVertexColor(S.jade[1], S.jade[2], S.jade[3], 0.15)
+    survol:SetAllPoints()
+    b.texte = b:CreateFontString(nil, "ARTWORK", "PierresRetraitePoliceLangues")
+    b.texte:SetPoint("LEFT", 8, 0)
+    b.code = code
+    b:SetScript("OnClick", function()
+        menu:Hide()
+        SlashCmdList.PIERRESRETRAITE("lang " .. code)
+    end)
+    menuLignes[i] = b
+end
+for i, l in ipairs(ns.LANGUES) do LigneMenu(i, l[1]) end
+LigneMenu(#ns.LANGUES + 1, "auto")
+menu:SetHeight(#menuLignes * 18 + 4)
+
+-- Se ferme tout seul quand la souris s'en éloigne.
+menu:SetScript("OnUpdate", function(self, elapsed)
+    if MouseIsOver(self) or MouseIsOver(self.ancre) then self.loin = 0; return end
+    self.loin = self.loin + elapsed
+    if self.loin > 1.5 then self:Hide() end
 end)
+
+local function ToggleMenu(ancre, point, versPoint)
+    if menu:IsShown() and menu.ancre == ancre then menu:Hide(); return end
+    menu.ancre, menu.loin = ancre, 0
+    local choix = ns.db.lang or "auto"
+    for i, b in ipairs(menuLignes) do
+        local nom = ns.LANGUES[i] and ns.LANGUES[i][2] or L("LANG_AUTO")
+        b.texte:SetText(C(nom, b.code == choix and "35d0a5" or "ffffff"))
+    end
+    menu:ClearAllPoints()
+    menu:SetPoint(point, ancre, versPoint, 0, 0)
+    menu:Show()
+end
+
+langBtn:SetScript("OnClick", function(self) ToggleMenu(self, "BOTTOMRIGHT", "TOPRIGHT") end)
+win:SetScript("OnHide", function() if menu.ancre == langBtn then menu:Hide() end end)
 
 ------------------------------------------------------------------------
 -- Lignes
@@ -187,10 +284,11 @@ local function RowTooltip(self)
     if not p then return end
     tip:SetOwner(self, "ANCHOR_RIGHT")
     tip:AddLine(C(ns.FullName(p)))
-    local dest = ns.Lang() == "fr" and p.dest_fr or p.dest_en
+    local dest = ns.Dest(p)
     if dest then tip:AddLine(C(string.format(L("T_DEST"), dest), "ffd100"), nil, nil, nil, true) end
     local fac = p.fac == "a" and L("ONLY_A") or p.fac == "h" and L("ONLY_H") or L("ANY")
     tip:AddLine(C(fac, FACTION[p.fac].color))
+    if p.bientot then tip:AddLine(C(L("T_SOON"), GROUPE_BIENTOT.color), nil, nil, nil, true) end
     tip:AddLine(" ")
     local state, n = ns.State(p)
     if state == "char" then
@@ -220,7 +318,7 @@ local function RowTooltip(self)
         tip:AddLine(" ")
         tip:AddLine(C(L("CLICK_DELIVER"), "35d0a5"))
     end
-    tip:Show()
+    ShowTip()
 end
 
 local function Row(i)
@@ -240,10 +338,10 @@ local function Row(i)
     r.icon = r:CreateTexture(nil, "ARTWORK")
     r.icon:SetWidth(ROW_H - 4); r.icon:SetHeight(ROW_H - 4)
     r.icon:SetPoint("LEFT", 4, 0)
-    r.status = r:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    r.status = r:CreateFontString(nil, "ARTWORK", "PierresRetraiteGameFontHighlightSmall")
     r.status:SetPoint("RIGHT", -6, 0)
     r.status:SetJustifyH("RIGHT")
-    r.name = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    r.name = r:CreateFontString(nil, "ARTWORK", "PierresRetraiteGameFontHighlight")
     r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
     r.name:SetPoint("RIGHT", r.status, "LEFT", -6, 0)
     r.name:SetJustifyH("LEFT")
@@ -330,6 +428,8 @@ local function UpdateStatus(r)
         end
     elseif state == "account" then
         r.status:SetText(C(L("ON_ACCOUNT"), STATE_COLOR.account))
+    elseif p.bientot then
+        r.status:SetText(C("-", "8a96a0"))
     else
         r.status:SetText(C(L("MISSING"), "ff5555"))
     end
@@ -368,10 +468,14 @@ end
 ------------------------------------------------------------------------
 -- Rafraîchissement
 ------------------------------------------------------------------------
-local function FactionOrder()
+local function GroupOrder()
     local mine = ns.PlayerFaction()
-    if mine == "h" then return { "h", "n", "a" } end
-    return { "a", "n", "h" }
+    if mine == "h" then return { "h", "n", "a", "bientot" } end
+    return { "a", "n", "h", "bientot" }
+end
+
+local function Group(p)
+    return p.bientot and "bientot" or p.fac
 end
 
 -- Minuteurs : mis à jour toutes les demi-secondes quand la fenêtre est ouverte.
@@ -388,6 +492,7 @@ end)
 local refreshAfterCombat = false
 function ns.Refresh()
     if not ns.db then return end
+    AppliquerPolices()
     title:SetText(L("TITLE") .. S.signature)
     if not win:IsShown() then return end
     -- en combat, les lignes (boutons sécurisés) ne peuvent pas être modifiées
@@ -397,21 +502,30 @@ function ns.Refresh()
     local onChar, onAccount, total = ns.Counts(true)
     summary:SetText(C(string.format(L("SUMMARY2"), onChar, onAccount, total)))
     for key, b in pairs(filterButtons) do
+        b:SetNormalFontObject(polices.GameFontNormal)
+        b:SetHighlightFontObject(polices.GameFontHighlight)
         b:SetText(C(L(b.key), key == filter and "35d0a5" or "ffffff"))
+        if b:GetTextWidth() > b:GetWidth() - 12 then -- mot long (« Personaggio ») : police plus petite
+            b:SetNormalFontObject(polices.GameFontHighlightSmall)
+            b:SetHighlightFontObject(polices.GameFontHighlightSmall)
+        end
     end
     local fac = ns.PlayerFaction()
     mineText:SetText(C(string.format(L("FOR_FACTION"), L(fac == "h" and "HORDE" or fac == "a" and "ALLIANCE" or "NEUTRAL")), "a9b8c4"))
     scanBtn:SetText(C(L("SCAN_BTN")))
-    langBtn:SetText(C(L("LANG_BTN")))
+    for _, l in ipairs(ns.LANGUES) do
+        if l[1] == ns.Lang() then langBtn:SetText(C(l[2])) end
+    end
 
     local n = 0
-    for _, fac in ipairs(FactionOrder()) do
-        local group, groupOwned = {}, 0
+    for _, key in ipairs(GroupOrder()) do
+        local group, groupOwned, count = {}, 0, 0
         for _, p in ipairs(ns.PIERRES) do
-            if p.fac == fac and ns.Usable(p) then
+            if Group(p) == key and ns.Usable(p) then
+                count = count + 1
                 local o = ns.State(p)
                 if o then groupOwned = groupOwned + 1 end
-                if filter == "all" or filter == o or (filter == "missing" and not o) then
+                if filter == "all" or filter == o or (filter == "missing" and not o and not p.bientot) then
                     group[#group + 1] = p
                 end
             end
@@ -419,11 +533,7 @@ function ns.Refresh()
         if #group > 0 then
             table.sort(group, function(a, b) return ns.Place(a) < ns.Place(b) end)
             n = n + 1
-            local info = FACTION[fac]
-            local count = 0
-            for _, p in ipairs(ns.PIERRES) do
-                if p.fac == fac then count = count + 1 end
-            end
+            local info = FACTION[key] or GROUPE_BIENTOT
             SetHeaderRow(Row(n), C(L(info.key), info.color) .. C(string.format("  (%d / %d)", groupOwned, count), "a0a0a0"))
             for _, p in ipairs(group) do
                 n = n + 1
@@ -498,7 +608,7 @@ end)
 
 local function MinimapTooltip(self)
     tip:SetOwner(self, "ANCHOR_LEFT")
-    tip:AddLine(L("TITLE") .. S.signature)
+    tip:AddLine(C(L("TITLE"), "ffd100") .. S.signature)
     local onChar, onAccount, total = ns.Counts(true)
     tip:AddLine(C(L("MY_FACTION"), "a9b8c4"))
     tip:AddDoubleLine(C(L("ON_CHAR")), C(onChar .. " / " .. total, STATE_COLOR.char))
@@ -508,13 +618,13 @@ local function MinimapTooltip(self)
     tip:AddLine(C(L("TIP_RIGHT"), "b3b3b3"))
     tip:AddLine(C(L("TIP_SHIFT"), "b3b3b3"))
     tip:AddLine(C(L("TIP_DRAG"), "b3b3b3"))
-    tip:Show()
+    ShowTip()
 end
 
 mm:SetScript("OnClick", function(self, button)
     if IsShiftKeyDown() then
-        SlashCmdList.PIERRESRETRAITE("lang " .. (ns.Lang() == "fr" and "en" or "fr"))
-        if tip:IsOwned(self) then MinimapTooltip(self) end
+        tip:Hide()
+        ToggleMenu(self, "TOPRIGHT", "BOTTOMLEFT")
     elseif button == "RightButton" then
         SlashCmdList.PIERRESRETRAITE("info")
     else
