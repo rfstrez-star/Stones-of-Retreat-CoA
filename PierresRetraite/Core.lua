@@ -2,9 +2,6 @@
 local ADDON, ns = ...
 local L, C = ns.L, ns.C
 
-local PREFIX_EN = "stone of retreat: "
-local PREFIX_FR = "pierre de retraite : "
-
 function ns.Print(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|cff35d0a5[" .. L("PREFIX") .. "]|r " .. C(msg))
 end
@@ -31,13 +28,17 @@ end
 ProtegerDeCoAFR()
 
 ------------------------------------------------------------------------
--- Index des pierres par nom (anglais et français, en minuscules)
+-- Index des pierres par nom (dans toutes les langues, en minuscules)
 ------------------------------------------------------------------------
 local byName = {}
 local ALIASES = { ["ghost walker post"] = "Ghost Walker's Post", ["refuge pointe"] = "Refuge Point" }
 local function Index(p)
     byName[strlower(p.en)] = p
     byName[strlower(p.fr)] = p
+    for _, noms in pairs(ns.NOMS) do
+        local nom = noms[p.en]
+        if nom then byName[strlower(nom[1])] = p end
+    end
 end
 for _, p in ipairs(ns.PIERRES) do Index(p) end
 for alias, en in pairs(ALIASES) do byName[alias] = byName[strlower(en)] end
@@ -45,8 +46,10 @@ for alias, en in pairs(ALIASES) do byName[alias] = byName[strlower(en)] end
 local function PlaceFromName(name)
     if not name then return nil end
     local low = strlower(strtrim(name))
-    if low:sub(1, #PREFIX_EN) == PREFIX_EN then return strtrim(name:sub(#PREFIX_EN + 1)) end
-    if low:sub(1, #PREFIX_FR) == PREFIX_FR then return strtrim(name:sub(#PREFIX_FR + 1)) end
+    for _, l in ipairs(ns.LANGUES) do
+        local debut = strlower(l[3])
+        if low:sub(1, #debut) == debut then return strtrim(name:sub(#debut + 1)) end
+    end
 end
 
 -- Nom d'objet -> pierre. Une pierre absente de la liste y est ajoutée.
@@ -70,8 +73,18 @@ local function StoneFromName(name)
     return p
 end
 
-function ns.Place(p)
-    return ns.Lang() == "fr" and p.fr or p.en
+function ns.Place(p, lang)
+    lang = lang or ns.Lang()
+    if lang == "fr" then return p.fr end
+    local noms = ns.NOMS[lang]
+    return noms and noms[p.en] and noms[p.en][1] or p.en
+end
+
+function ns.Dest(p)
+    local lang = ns.Lang()
+    if lang == "fr" then return p.dest_fr end
+    local noms = ns.NOMS[lang]
+    return noms and noms[p.en] and noms[p.en][2] or p.dest_en
 end
 
 function ns.FullName(p)
@@ -108,8 +121,10 @@ local function KnownSpell(p)
     for _, name in ipairs(p.noms or {}) do
         if GetSpellInfo(name) then return true end
     end
-    return GetSpellInfo("Stone of Retreat: " .. p.en) ~= nil
-        or GetSpellInfo("Pierre de retraite : " .. p.fr) ~= nil
+    for _, l in ipairs(ns.LANGUES) do
+        if GetSpellInfo(l[3] .. ns.Place(p, l[1])) then return true end
+    end
+    return false
 end
 
 -- Apprend les numéros d'objet manquants auprès de la collection (si le client le permet).
@@ -313,7 +328,7 @@ SlashCmdList.PIERRESRETRAITE = function(msg)
     elseif cmd == "info" then
         ns.Scan()
         local onChar, onAccount, total = ns.Counts(true)
-        Print(L("MY_FACTION") .. " : " .. string.format(L("SUMMARY2"), onChar, onAccount, total))
+        Print(L("MY_FACTION") .. (ns.Lang() == "fr" and " : " or ": ") .. string.format(L("SUMMARY2"), onChar, onAccount, total))
     elseif cmd == "manquantes" or cmd == "missing" then
         for _, p in ipairs(ns.PIERRES) do
             local s = ns.State(p)
@@ -326,13 +341,17 @@ SlashCmdList.PIERRESRETRAITE = function(msg)
         LearnFromCollection()
         ns.Scan(true)
     elseif cmd == "lang" or cmd == "langue" or cmd == "language" then
-        local lang = strlower(arg or "")
-        if lang == "fr" or lang == "en" then
-            db.lang = lang
+        local auto = strlower(arg or "") == "auto"
+        local lang = ns.CodeLangue(arg)
+        if auto or lang then
+            db.lang = not auto and lang or nil
             Print(L("LANG_SET"))
             if ns.Refresh then ns.Refresh() end
         else
-            Print(L("LANG_USAGE"))
+            local codes = {}
+            for _, l in ipairs(ns.LANGUES) do codes[#codes + 1] = l[1] end
+            codes[#codes + 1] = "auto"
+            Print(string.format(L("LANG_USAGE"), table.concat(codes, " / ")))
         end
     elseif cmd == "minimap" then
         db.minimapHidden = not db.minimapHidden
@@ -344,7 +363,7 @@ SlashCmdList.PIERRESRETRAITE = function(msg)
             local id = ns.ItemID(p)
             local bags = id and GetItemCount(id, true) or 0
             local coll = InCollection(p)
-            local show = filtre ~= "" and (strlower(p.en):find(filtre, 1, true) or strlower(p.fr):find(filtre, 1, true))
+            local show = filtre ~= "" and (strlower(p.en):find(filtre, 1, true) or strlower(ns.Place(p)):find(filtre, 1, true))
             if show or (filtre == "" and (bags > 0 or coll or KnownSpell(p))) then
                 Print(string.format(L("DEBUG"), p.en, tostring(id), bags, tostring(KnownSpell(p)), tostring(coll)))
             end

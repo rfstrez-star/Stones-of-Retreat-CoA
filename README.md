@@ -18,8 +18,8 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 - **Minuteur de recharge** : une pierre en recharge affiche le temps restant à la place de son état.
 - Infobulle : destination, faction, état, et autres personnages du compte qui l'ont.
 - Fenêtre déplaçable et **redimensionnable** (poignée en bas à droite, clic droit pour la taille par défaut), liste avec **barre de défilement** et molette.
-- Bouton autour de la minimap : **clic gauche** fenêtre, **clic droit** résumé, **Maj + clic** français / anglais, **glisser** pour le déplacer.
-- Interface en **français** ou en **anglais** (`/pierres lang fr` / `/pierres lang en`). En anglais, les textes de base du jeu sont conservés, même avec CoA_FR.
+- Bouton autour de la minimap : **clic gauche** fenêtre, **clic droit** résumé, **Maj + clic** choix de la langue, **glisser** pour le déplacer.
+- Interface en **sept langues** : français, anglais, allemand, espagnol, russe, italien et portugais, noms de lieux compris. Le bouton en bas à droite de la fenêtre ouvre le menu des langues. En automatique, l'addon suit la langue de CoA Translate, sinon celle du jeu.
 
 ## Installation
 
@@ -39,7 +39,7 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 | `/pierres info` | Résumé dans le chat |
 | `/pierres manquantes` | Pierres manquantes sur ce personnage, dans le chat |
 | `/pierres scan` | Analyser les sacs (et la banque si elle est ouverte) |
-| `/pierres lang fr` ou `/pierres lang en` | Changer la langue |
+| `/pierres lang fr` (ou `en`, `de`, `es`, `ru`, `it`, `pt`, `auto`) | Changer la langue |
 | `/pierres minimap` | Afficher ou masquer le bouton de la minimap |
 | `/pierres debug [nom]` | Voir comment les pierres sont détectées |
 
@@ -58,7 +58,7 @@ Il liste les **pierres de retraite** utilisables par votre faction (et les neutr
 - **Install:** download **[PierresRetraite.zip](https://github.com/rfstrez-star/Stones-of-Retreat-CoA/raw/main/PierresRetraite.zip)** and extract it into `Interface\AddOns`. You must end up with `Interface\AddOns\PierresRetraite\PierresRetraite.toc`.
 - **Click a stone** to use it, or to claim it from your Vanity collection. Shift-click links it in chat.
 - A stone on cooldown shows the time left instead of its status.
-- **Language:** `/pierres lang en` or shift-click the minimap button.
+- **Languages:** English, French, German, Spanish, Russian, Italian and Portuguese, place names included. Use the button at the bottom right of the window, shift-click the minimap button, or type `/pierres lang en` (`fr`, `de`, `es`, `ru`, `it`, `pt`, `auto`). In automatic mode the addon follows CoA Translate's language, or else the game's.
 - **Commands:** `/pierres`, `/pdr` or `/retraite` toggles the window. Type `/pierres help` for the full list.
 
 ---
